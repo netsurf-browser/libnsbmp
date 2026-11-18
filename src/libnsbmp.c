@@ -35,7 +35,11 @@
 #include "utils/log.h"
 
 /* squashes unused variable compiler warnings */
-#define UNUSED(x) ((x)=(x))
+#define UNUSED(x) ((void) (x))
+
+/* Implementation limits */
+#define BMP_MAX_DIMENSION 4096		/* Permit up to 4k width/height */
+#define BMP_MAX_PIXELS (3840*2160)	/* Permit resolutions up to 4k UHD */
 
 /* BMP entry sizes */
 #define BMP_FILE_HEADER_SIZE 14
@@ -298,6 +302,12 @@ static bmp_result bmp_info_header_parse(bmp_image *bmp, uint8_t *data)
         }
         data += header_size;
 
+	/* Enforce implementation limits */
+	if (bmp->width > BMP_MAX_DIMENSION || bmp->height > BMP_MAX_DIMENSION ||
+			bmp->width * bmp->height > BMP_MAX_PIXELS) {
+		return BMP_DATA_ERROR;
+	}
+
         /* if there's no alpha mask, flag the bmp opaque */
         if ((!bmp->ico) && (bmp->mask[3] == 0)) {
                 flags |= BMP_OPAQUE;
@@ -332,7 +342,7 @@ static bmp_result bmp_info_header_parse(bmp_image *bmp, uint8_t *data)
                         bmp->colour_table[i] = read_uint32((uint8_t *)&colour,0);
                 }
 
-                /* some bitmaps have a bad offset if there is a pallete, work
+                /* some bitmaps have a bad offset if there is a palette, work
                  * round this by fixing up the data offset to after the palette
                  * but only if there is data following the palette as some
                  * bitmaps encode data in the palette!
@@ -1279,7 +1289,13 @@ bmp_result bmp_decode(bmp_image *bmp)
         uint32_t bytes;
         bmp_result result = BMP_OK;
 
-        assert(bmp->bitmap);
+	/* Enforce implementation limits again, in case the client
+	 * tampered with the bmp_image fields after analysis. */
+	if (bmp->bitmap == NULL || bmp->width > BMP_MAX_DIMENSION ||
+			bmp->height > BMP_MAX_DIMENSION ||
+			bmp->width * bmp->height > BMP_MAX_PIXELS) {
+		return BMP_DATA_ERROR;
+	}
 
         data = bmp->bmp_data + bmp->bitmap_offset;
         bytes = bmp->buffer_size - bmp->bitmap_offset;
