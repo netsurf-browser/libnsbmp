@@ -27,7 +27,7 @@ static void *bitmap_create(int width, int height, unsigned int state)
         (void) state;  /* unused */
 	/* Ensure a stupidly large bitmap is not created */
 	if (width > 4096 || height > 4096) {
-                return NULL;
+                assert(0 && "Bitmap dimensions too large");
         }
         return calloc(width * height, BYTES_PER_PIXEL);
 }
@@ -182,21 +182,15 @@ int main(int argc, char *argv[])
                         res = 4;
                         goto cleanup;
                 }
-
-                /* skip if the decoded image would be ridiculously large */
-                if ((bmp.width * bmp.height) > 200000) {
-                        res = 5;
-                        goto cleanup;
-                }
         }
 
         write_ppm(outf, argv[1], &bmp);
 
+cleanup:
         if (argc > 2) {
                 fclose(outf);
         }
 
-cleanup:
         /* clean up */
         bmp_finalise(&bmp);
         free(data);
