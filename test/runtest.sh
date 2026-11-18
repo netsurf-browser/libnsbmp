@@ -82,6 +82,7 @@ for BMP in $(ls ${BMPTESTS});do
     bmpdecode ${BMP}
     ECODE=$?
     if [ \( "${ECODE}" -gt 127 \) -o \( "${ECODE}" -eq 1 \) ];then
+        echo "Error: ${BMP}" >> ${TEST_LOG}
 	BMPTESTERRC=$((BMPTESTERRC+1))
     else
 	BMPTESTPASSC=$((BMPTESTPASSC+1))
@@ -104,6 +105,7 @@ for ICO in $(ls ${ICOTESTS});do
     icodecode ${ICO}
     ECODE=$?
     if [ \( "${ECODE}" -gt 127 \) -o \( "${ECODE}" -eq 1 \) ];then
+        echo "Error: ${ICO}" >> ${TEST_LOG}
 	ICOTESTERRC=$((ICOTESTERRC+1))
     else
 	ICOTESTPASSC=$((ICOTESTPASSC+1))
